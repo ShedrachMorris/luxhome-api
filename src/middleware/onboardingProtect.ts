@@ -9,23 +9,25 @@ export const onboardingProtect = (
   req: Request,
   res: Response,
   next: NextFunction,
-) => {
+): void => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader?.startsWith("Bearer ")) {
-    return res.status(401).json({
+    res.status(401).json({
       success: false,
       message: "You are not authorized to perform this action ",
     });
+    return;
   }
 
   const token = authHeader.split(" ")[1];
 
   if (!token) {
-    return res.status(401).json({
+    res.status(401).json({
       success: false,
       message: "You are not authorized to perform this action ",
     });
+    return;
   }
 
   try {
@@ -35,21 +37,22 @@ export const onboardingProtect = (
     };
 
     if (decoded.type !== "onboarding") {
-      return res.status(403).json({
+      res.status(403).json({
         success: false,
         message: "Wrong token type – this endpoint requires onboarding token",
       });
+      return;
     }
 
-    req.user = { id: decoded.id, type: decoded.type, role: null };
+    req.user = { id: decoded.id, name: "", type: "onboarding", role: null };
 
     next();
-  } catch (err: any) {
+  } catch (err) {
     const msg =
-      err.name === "TokenExpiredError"
+      (err as Error).name === "TokenExpiredError"
         ? "Onboarding token expired"
         : "Invalid onboarding token";
 
-    return res.status(401).json({ success: false, message: msg });
+    res.status(401).json({ success: false, message: msg });
   }
 };

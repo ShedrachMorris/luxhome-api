@@ -1,9 +1,11 @@
 import { Request } from "express";
+import { UserRole } from ".";
 
 export interface AuthenticatedRequest extends Request {
-  user?: {
+  user: {
     id: string;
-    role: "renter" | "host";
+    name: string;
+    role: UserRole;
     type?: "onboarding";
   };
 }

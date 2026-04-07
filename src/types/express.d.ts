@@ -1,13 +1,12 @@
-import { JwtPayload } from "jsonwebtoken";
-
-interface AuthenticatedUser {
-  id: string;
-  role: "renter" | "host" | "admin" | null;
-  type?: "onboarding" | "access";
-}
+import { UserRole } from ".";
 
 declare module "express-serve-static-core" {
   interface Request {
-    user?: AuthenticatedUser;
+    user: {
+      id: string;
+      name: string;
+      role: UserRole | nnull;
+      type?: "onboarding";
+    }
   }
 }

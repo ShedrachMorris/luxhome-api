@@ -4,6 +4,7 @@ import fetch from "node-fetch";
 import { v2 as cloudinary } from "cloudinary";
 import { Readable } from "stream";
 import mongoose, { Schema, Document, Model, Types } from "mongoose";
+import { UserRole } from "../types";
 
 const MAPBOX_ACCESS_TOKEN = process.env.MAPBOX_ACCESS_TOKEN;
 
@@ -12,9 +13,10 @@ if (!MAPBOX_ACCESS_TOKEN) {
 }
 
 interface AuthenticatedRequest extends Request {
-  user?: {
+  user: {
     id: string;
-    role: "renter" | "host" | "admin" | null;
+    role: UserRole;
+    name: string;
   };
 }
 

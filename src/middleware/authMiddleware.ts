@@ -1,5 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
+import { UserRole } from "../types";
+import { ForbiddenError } from "../utils/errors";
 
 const JWT_SECRET = process.env.JWT_SECRET as string;
 
@@ -9,26 +11,31 @@ if (!JWT_SECRET) {
 
 interface AccessTokenPayload {
   id: string;
-  role: "renter" | "host";
+  role: UserRole;
+  name: string;
 }
 
-export const protect = (req: Request, res: Response, next: NextFunction) => {
+export const protect = (req: Request, res: Response, next: NextFunction): void => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader?.startsWith("Bearer ")) {
-    return res.status(401).json({
+    res.status(401).json({
       success: false,
       message: "You are not authorized to perform this action",
     });
+
+    return;
   }
 
   const token = authHeader.split(" ")[1];
 
   if (!token) {
-    return res.status(401).json({
+    res.status(401).json({
       success: false,
       message: "You are not authorized to perform this action",
     });
+
+    return;
   }
 
   try {
@@ -40,6 +47,7 @@ export const protect = (req: Request, res: Response, next: NextFunction) => {
     req.user = {
       id: decoded.id,
       role: decoded.role,
+      name: decoded.name,
     };
 
     next();
@@ -49,9 +57,24 @@ export const protect = (req: Request, res: Response, next: NextFunction) => {
     const message =
       err.name === "TokenExpiredError" ? "Token has expired" : "Invalid token";
 
-    return res.status(401).json({
+    res.status(401).json({
       success: false,
       message,
     });
+
+    return;
   }
 };
+
+/**
+ * Role-based access control middleware.
+ * Usage: authorize(UserRole.ADMIN) or authorize(UserRole.ADMIN, UserRole.HOST)
+ */
+export const authorize =
+  (...roles: UserRole[]) =>
+  (req: Request, _res: Response, next: NextFunction): void => {
+    if (!req.user || req.user.role === null || !roles.includes(req.user.role)) {
+      return next(new ForbiddenError());
+    }
+    next();
+  };
