@@ -13,7 +13,7 @@ import {
 const JWT_SECRET = process.env.JWT_SECRET!;
 if (!JWT_SECRET) throw new Error("JWT_SECRET is required");
 
-const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
+const FRONTEND_URL = process.env.FRONTEND_URL;
 
 const ONBOARDING_TOKEN_EXPIRY = "1h";
 const ACCESS_TOKEN_EXPIRY = process.env.JWT_EXPIRES_IN || "7d";

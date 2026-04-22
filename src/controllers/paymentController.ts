@@ -1,6 +1,9 @@
 import { Request, Response } from "express";
 import Booking from "../models/Booking";
-import { createCheckoutSession, verifyWebhookSignature } from "../services/stripeService";
+import {
+  createCheckoutSession,
+  verifyWebhookSignature,
+} from "../services/stripeService";
 
 const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
 const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET;
@@ -11,23 +14,29 @@ export const initiatePayment = async (req: Request, res: Response) => {
 
     const booking = await Booking.findById(bookingId).populate("property");
     if (!booking) {
-      return res.status(404).json({ success: false, message: "Booking not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Booking not found" });
     }
 
     if (booking.user.toString() !== (req as any).user.id) {
-       return res.status(403).json({ success: false, message: "Not authorized" });
+      return res
+        .status(403)
+        .json({ success: false, message: "Not authorized" });
     }
 
     if (booking.status !== "pending") {
-      return res.status(400).json({ success: false, message: "Booking is not in pending status" });
+      return res
+        .status(400)
+        .json({ success: false, message: "Booking is not in pending status" });
     }
 
     const session = await createCheckoutSession(
       booking._id.toString(),
       booking.totalPrice,
-      "usd", // just using USD for now, or maybe forever :)
+      "usd",
       `${FRONTEND_URL}/payment-success?bookingId=${booking._id}`,
-      `${FRONTEND_URL}/payment-cancel?bookingId=${booking._id}`
+      `${FRONTEND_URL}/payment-cancel?bookingId=${booking._id}`,
     );
 
     booking.stripeSessionId = session.id;
@@ -54,13 +63,16 @@ export const handleWebhook = async (req: Request, res: Response) => {
   let event;
 
   try {
-    event = verifyWebhookSignature(req.body, sig as string, STRIPE_WEBHOOK_SECRET);
+    event = verifyWebhookSignature(
+      req.body,
+      sig as string,
+      STRIPE_WEBHOOK_SECRET,
+    );
   } catch (err: any) {
     console.error("Webhook signature verification failed:", err.message);
     return res.status(400).send(`Webhook Error: ${err.message}`);
   }
 
-  // Handle the event
   if (event.type === "checkout.session.completed") {
     const session = event.data.object as any;
     const bookingId = session.metadata.bookingId;
