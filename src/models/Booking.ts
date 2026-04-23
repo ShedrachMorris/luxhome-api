@@ -49,12 +49,14 @@ const BookingSchema = new Schema<IBooking>(
   { timestamps: true },
 );
 
-// Indexes
 BookingSchema.index({ property: 1 });
 BookingSchema.index({ user: 1 });
 BookingSchema.index({ status: 1 });
 BookingSchema.index({ startDate: 1, endDate: 1 });
 
-const Booking: Model<IBooking> = mongoose.model<IBooking>("Booking", BookingSchema);
+const Booking: Model<IBooking> = mongoose.model<IBooking>(
+  "Booking",
+  BookingSchema,
+);
 
 export default Booking;

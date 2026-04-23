@@ -14,6 +14,7 @@ export interface IUser extends Document {
   businessName?: string;
   phone?: string;
   avatar?: string;
+  hostApplicationStatus: "none" | "pending" | "approved" | "rejected";
 
   createdAt: Date;
   updatedAt: Date;
@@ -45,12 +46,26 @@ const UserSchema = new Schema<IUser>(
     businessName: String,
     phone: String,
     avatar: String,
+    hostApplicationStatus: {
+      type: String,
+      enum: ["none", "pending", "approved", "rejected"],
+      default: "none",
+    },
   },
   { timestamps: true },
 );
 
 UserSchema.pre("save", async function (next) {
   if (!this.isModified("password")) return next();
+
+  if (
+    this.password.startsWith("$2a$") ||
+    this.password.startsWith("$2b$") ||
+    this.password.startsWith("$2y$")
+  ) {
+    return next();
+  }
+
   const salt = await bcrypt.genSalt(12);
   this.password = await bcrypt.hash(this.password, salt);
   next();

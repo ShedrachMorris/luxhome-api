@@ -330,7 +330,7 @@ export const getMyProperties = async (
 
 export const getAllProperties = async (req: Request, res: Response) => {
   try {
-    const properties = await Property.find({ status: "pending" })
+    const properties = await Property.find({ status: "verified" })
       .sort({ createdAt: -1 })
       .populate("owner", "displayName businessName avatar");
 
@@ -424,7 +424,7 @@ export const getPropertyById = async (req: Request, res: Response) => {
 
     const property = await Property.findOne({
       _id: id,
-      status: "pending",
+      status: "verified",
     }).populate("owner", "displayName businessName avatar phone email");
 
     if (!property) {

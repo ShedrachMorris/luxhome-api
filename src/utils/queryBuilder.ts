@@ -1,6 +1,6 @@
 export const buildSearchQuery = (query: any) => {
   const filters: any = {
-    status: "pending", 
+    status: "verified", 
   };
 
 

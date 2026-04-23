@@ -14,11 +14,9 @@ async function syncAlgolia() {
   try {
     console.log(" Starting Algolia sync...");
 
-    // 1. Connect to MongoDB
     await mongoose.connect(MONGO_URI);
     console.log(" MongoDB connected");
 
-    // 2. Fetch all properties
     const properties = await Property.find();
 
     if (!properties.length) {
@@ -28,7 +26,6 @@ async function syncAlgolia() {
 
     console.log(`Found ${properties.length} properties`);
 
-    // 3. Transform data for Algolia
     const objects = properties.map((p) => ({
       objectID: p._id.toString(),
       title: p.title,
@@ -41,7 +38,6 @@ async function syncAlgolia() {
       status: p.status,
     }));
 
-    // 4. Push to Algolia (BATCH)
     await client.saveObjects({
       indexName: "properties",
       objects,

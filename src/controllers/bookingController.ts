@@ -10,7 +10,10 @@ interface AuthenticatedRequest extends Request {
   };
 }
 
-export const createBooking = async (req: AuthenticatedRequest, res: Response) => {
+export const createBooking = async (
+  req: AuthenticatedRequest,
+  res: Response,
+) => {
   try {
     const { propertyId, startDate, endDate } = req.body;
 
@@ -27,7 +30,9 @@ export const createBooking = async (req: AuthenticatedRequest, res: Response) =>
 
     const property = await Property.findById(propertyId);
     if (!property) {
-      return res.status(404).json({ success: false, message: "Property not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Property not found" });
     }
 
     const start = new Date(startDate);
@@ -47,12 +52,10 @@ export const createBooking = async (req: AuthenticatedRequest, res: Response) =>
       });
     }
 
-    // Calculate total price
     const diffTime = Math.abs(end.getTime() - start.getTime());
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     const totalPrice = diffDays * property.price;
 
-    // Check for overlapping bookings (simplified)
     const overlapping = await Booking.findOne({
       property: propertyId,
       status: { $in: ["pending", "confirmed"] },
@@ -92,7 +95,10 @@ export const createBooking = async (req: AuthenticatedRequest, res: Response) =>
   }
 };
 
-export const getMyBookings = async (req: AuthenticatedRequest, res: Response) => {
+export const getMyBookings = async (
+  req: AuthenticatedRequest,
+  res: Response,
+) => {
   try {
     if (!req.user) {
       return res.status(401).json({ success: false, message: "Unauthorized" });
@@ -113,7 +119,10 @@ export const getMyBookings = async (req: AuthenticatedRequest, res: Response) =>
   }
 };
 
-export const getBookingById = async (req: AuthenticatedRequest, res: Response) => {
+export const getBookingById = async (
+  req: AuthenticatedRequest,
+  res: Response,
+) => {
   try {
     const { id } = req.params;
 
@@ -121,20 +130,26 @@ export const getBookingById = async (req: AuthenticatedRequest, res: Response) =
       return res.status(401).json({ success: false, message: "Unauthorized" });
     }
 
-    const booking = await Booking.findById(id).populate("property").populate("user", "username email displayName");
+    const booking = await Booking.findById(id)
+      .populate("property")
+      .populate("user", "username email displayName");
 
     if (!booking) {
-      return res.status(404).json({ success: false, message: "Booking not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Booking not found" });
     }
 
-    // Only the buyer or the owner of the property can view the booking details?
-    // For now, let's just check if it's the buyer or an admin.
-    if (booking.user._id.toString() !== req.user.id && req.user.role !== "admin") {
-       // Check if the user is the owner of the property
-       const property = await Property.findById(booking.property);
-       if (!property || property.owner.toString() !== req.user.id) {
-           return res.status(403).json({ success: false, message: "Access denied" });
-       }
+    if (
+      booking.user._id.toString() !== req.user.id &&
+      req.user.role !== "admin"
+    ) {
+      const property = await Property.findById(booking.property);
+      if (!property || property.owner.toString() !== req.user.id) {
+        return res
+          .status(403)
+          .json({ success: false, message: "Access denied" });
+      }
     }
 
     return res.json({
@@ -147,7 +162,10 @@ export const getBookingById = async (req: AuthenticatedRequest, res: Response) =
   }
 };
 
-export const cancelBooking = async (req: AuthenticatedRequest, res: Response) => {
+export const cancelBooking = async (
+  req: AuthenticatedRequest,
+  res: Response,
+) => {
   try {
     const { id } = req.params;
 
@@ -158,11 +176,16 @@ export const cancelBooking = async (req: AuthenticatedRequest, res: Response) =>
     const booking = await Booking.findById(id);
 
     if (!booking) {
-      return res.status(404).json({ success: false, message: "Booking not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Booking not found" });
     }
 
     if (booking.user.toString() !== req.user.id && req.user.role !== "admin") {
-      return res.status(403).json({ success: false, message: "You can only cancel your own bookings" });
+      return res.status(403).json({
+        success: false,
+        message: "You can only cancel your own bookings",
+      });
     }
 
     if (booking.status === "completed" || booking.status === "cancelled") {

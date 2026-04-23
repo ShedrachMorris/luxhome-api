@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { protect } from "../middleware/authMiddleware";
 import { upload } from "../controllers/authController";
-import { getMe, updateMe } from "../controllers/userController";
+import { getMe, updateMe, applyToBeHost } from "../controllers/userController";
 
 const router = Router();
 /**
@@ -129,5 +129,25 @@ router.get("/me", protect, getMe as any);
  *               message: "Server error during profile update"
  */
 router.patch("/me", protect, upload.single("avatar"), updateMe as any);
+
+/**
+ * @swagger
+ * /api/users/apply-host:
+ *   post:
+ *     summary: Apply to become a host
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Application submitted successfully
+ *       400:
+ *         description: Already a host or application pending
+ *       401:
+ *         description: Not authenticated
+ *       500:
+ *         description: Server error
+ */
+router.post("/apply-host", protect, applyToBeHost as any);
 
 export default router;
