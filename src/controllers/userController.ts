@@ -34,6 +34,7 @@ export const getMe = async (req: AuthenticatedRequest, res: Response) => {
         businessName: user.businessName,
         phone: user.phone,
         avatar: user.avatar,
+        hostApplicationStatus: user.hostApplicationStatus,
         isVerified: user.isVerified,
         createdAt: user.createdAt,
         updatedAt: user.updatedAt,
@@ -44,6 +45,60 @@ export const getMe = async (req: AuthenticatedRequest, res: Response) => {
     return res.status(500).json({
       success: false,
       message: "Server error while fetching profile",
+    });
+  }
+};
+
+export const applyToBeHost = async (
+  req: AuthenticatedRequest,
+  res: Response,
+) => {
+  try {
+    if (!req.user?.id) {
+      return res.status(401).json({
+        success: false,
+        message: "Not authenticated",
+      });
+    }
+
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    if (user.role === "host") {
+      return res.status(400).json({
+        success: false,
+        message: "You are already a host",
+      });
+    }
+
+    if (user.hostApplicationStatus === "pending") {
+      return res.status(400).json({
+        success: false,
+        message: "Application already pending",
+      });
+    }
+
+    user.hostApplicationStatus = "pending";
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message:
+        "Application submitted successfully. Waiting for admin approval.",
+      data: {
+        hostApplicationStatus: user.hostApplicationStatus,
+      },
+    });
+  } catch (error: any) {
+    console.error("applyToBeHost error:", error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Server error during application",
     });
   }
 };
@@ -117,6 +172,7 @@ export const updateMe = async (
         businessName: user.businessName,
         phone: user.phone,
         avatar: user.avatar,
+        hostApplicationStatus: user.hostApplicationStatus,
         updatedAt: user.updatedAt,
       },
     });

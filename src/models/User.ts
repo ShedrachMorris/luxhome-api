@@ -14,6 +14,7 @@ export interface IUser extends Document {
   businessName?: string;
   phone?: string;
   avatar?: string;
+  hostApplicationStatus: "none" | "pending" | "approved" | "rejected";
 
   createdAt: Date;
   updatedAt: Date;
@@ -45,6 +46,11 @@ const UserSchema = new Schema<IUser>(
     businessName: String,
     phone: String,
     avatar: String,
+    hostApplicationStatus: {
+      type: String,
+      enum: ["none", "pending", "approved", "rejected"],
+      default: "none",
+    },
   },
   { timestamps: true },
 );

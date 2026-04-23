@@ -6,12 +6,22 @@ import { AuthenticatedRequest } from "../types/auth.types";
 
 export const getAllUsers = async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const { page = 1, limit = 10, role, search } = req.query;
+    const {
+      page = 1,
+      limit = 10,
+      role,
+      search,
+      hostApplicationStatus,
+    } = req.query;
 
     const query: any = {};
 
     if (role && ["renter", "host", "admin"].includes(role as string)) {
       query.role = role;
+    }
+
+    if (hostApplicationStatus) {
+      query.hostApplicationStatus = hostApplicationStatus;
     }
 
     if (search) {
@@ -88,11 +98,7 @@ export const updateUserRole = async (
       });
     }
 
-    const user = await User.findByIdAndUpdate(
-      req.params.id,
-      { role },
-      { new: true, runValidators: true },
-    ).select("-password -verificationCode -verificationCodeExpires");
+    const user = await User.findById(req.params.id);
 
     if (!user) {
       return res.status(404).json({
@@ -101,10 +107,23 @@ export const updateUserRole = async (
       });
     }
 
+    user.role = role;
+    if (role === "host") {
+      user.hostApplicationStatus = "approved";
+    } else if (role === "renter") {
+      user.hostApplicationStatus = "none";
+    }
+
+    await user.save();
+
+    const updatedUser = await User.findById(user._id).select(
+      "-password -verificationCode -verificationCodeExpires",
+    );
+
     res.status(200).json({
       success: true,
       message: `User role updated to ${role}`,
-      data: user,
+      data: updatedUser,
     });
   } catch (error: any) {
     res.status(500).json({
@@ -144,6 +163,40 @@ export const deleteUser = async (req: AuthenticatedRequest, res: Response) => {
     res.status(500).json({
       success: false,
       message: "Server error while deleting user",
+    });
+  }
+};
+
+export const rejectHostApplication = async (
+  req: AuthenticatedRequest,
+  res: Response,
+) => {
+  try {
+    const user = await User.findById(req.params.id);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    user.hostApplicationStatus = "rejected";
+    await user.save();
+
+    const updatedUser = await User.findById(user._id).select(
+      "-password -verificationCode -verificationCodeExpires",
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Host application rejected",
+      data: updatedUser,
+    });
+  } catch (error: any) {
+    res.status(500).json({
+      success: false,
+      message: error.message || "Failed to reject application",
     });
   }
 };
