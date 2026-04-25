@@ -3,6 +3,7 @@ import Property from "../models/Property";
 import { AuthenticatedRequest } from "../types/auth.types";
 import { client } from "../config/algolia";
 import { v2 as cloudinary } from "cloudinary";
+import { sendPropertyStatusEmail } from "../utils/emailService";
 
 export const getAllPropertiesAdmin = async (
   req: AuthenticatedRequest,
@@ -112,13 +113,24 @@ export const updatePropertyStatus = async (
         ...(status === "rejected" && { rejectionReason }),
       },
       { new: true, runValidators: true },
-    ).populate("owner", "username email displayName");
+    ).populate("owner", "username email displayName businessName");
 
     if (!property) {
       return res.status(404).json({
         success: false,
         message: "Property not found",
       });
+    }
+
+    const owner = property.owner as any;
+    if (owner && owner.email) {
+      sendPropertyStatusEmail(
+        owner.email,
+        owner.displayName || owner.businessName || owner.username,
+        property.title,
+        status as "verified" | "rejected",
+        rejectionReason,
+      );
     }
 
     try {

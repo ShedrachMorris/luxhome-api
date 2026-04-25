@@ -20,16 +20,14 @@ interface AuthenticatedRequest extends Request {
 }
 
 export const protect = (req: Request, res: Response, next: NextFunction) => {
+  let token: string | undefined;
+
   const authHeader = req.headers.authorization;
-
-  if (!authHeader?.startsWith("Bearer ")) {
-    return res.status(401).json({
-      success: false,
-      message: "You are not authorized to perform this action",
-    });
+  if (authHeader?.startsWith("Bearer ")) {
+    token = authHeader.split(" ")[1];
+  } else if (req.query.token) {
+    token = req.query.token as string;
   }
-
-  const token = authHeader.split(" ")[1];
 
   if (!token) {
     return res.status(401).json({

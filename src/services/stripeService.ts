@@ -7,9 +7,9 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string, {
 export const createCheckoutSession = async (
   bookingId: string,
   amount: number,
-  currency: string = "usd", // default to usd
+  currency: string = "usd",
   successUrl: string,
-  cancelUrl: string
+  cancelUrl: string,
 ) => {
   try {
     const session = await stripe.checkout.sessions.create({
@@ -22,7 +22,7 @@ export const createCheckoutSession = async (
               name: "Property Booking",
               description: `Booking ID: ${bookingId}`,
             },
-            unit_amount: Math.round(amount * 100), // convert to cents
+            unit_amount: Math.round(amount * 100),
           },
           quantity: 1,
         },
@@ -45,7 +45,7 @@ export const createCheckoutSession = async (
 export const verifyWebhookSignature = (
   payload: Buffer,
   sig: string,
-  secret: string
+  secret: string,
 ) => {
   return stripe.webhooks.constructEvent(payload, sig, secret);
 };

@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import Property from "../models/Property";
+import User from "../models/User";
 import fetch from "node-fetch";
 import { v2 as cloudinary } from "cloudinary";
 import { Readable } from "stream";
@@ -79,10 +80,26 @@ export const createProperty = async (
   res: Response,
 ) => {
   try {
-    if (!req.user || req.user.role !== "host") {
+    if (!req.user) {
       return res
-        .status(403)
-        .json({ success: false, message: "Only hosts can create listings" });
+        .status(401)
+        .json({ success: false, message: "Not authenticated" });
+    }
+
+    let userRole = req.user.role;
+
+    if (userRole !== "host" && userRole !== "admin") {
+      const dbUser = await User.findById(req.user.id);
+      if (dbUser) {
+        userRole = dbUser.role as any;
+      }
+    }
+
+    if (userRole !== "host" && userRole !== "admin") {
+      return res.status(403).json({
+        success: false,
+        message: "Only hosts and admins can create listings",
+      });
     }
 
     const {
@@ -306,10 +323,23 @@ export const getMyProperties = async (
   res: Response,
 ) => {
   try {
-    if (!req.user || req.user.role !== "host") {
+    if (!req.user) {
+      return res.status(401).json({ success: false, message: "Unauthorized" });
+    }
+
+    let userRole = req.user.role;
+
+    if (userRole !== "host" && userRole !== "admin") {
+      const dbUser = await User.findById(req.user.id);
+      if (dbUser) {
+        userRole = dbUser.role as any;
+      }
+    }
+
+    if (userRole !== "host" && userRole !== "admin") {
       return res.status(403).json({
         success: false,
-        message: "Only hosts can view their own listings",
+        message: "Only hosts and admins can view their own listings",
       });
     }
 
