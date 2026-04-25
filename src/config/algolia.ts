@@ -7,5 +7,4 @@ const client = algoliasearch(
   process.env.ALGOLIA_API_KEY!,
 );
 
-// export const index = client.initIndex("properties");
 export { client };

@@ -14,6 +14,8 @@ import swaggerSpec from "./config/swagger";
 
 import adminUserRoutes from "./routes/adminUserRoutes";
 import adminPropertyRoutes from "./routes/adminPropertyRoutes";
+import adminMessageRoutes from "./routes/adminMessageRoutes";
+import messageRoutes from "./routes/messageRoutes";
 
 const app = express();
 
@@ -47,11 +49,13 @@ app.use(express.json());
 
 app.use("/api/admin/users", adminUserRoutes);
 app.use("/api/admin/properties", adminPropertyRoutes);
+app.use("/api/admin/messages", adminMessageRoutes);
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
-app.use("api/bookings", bookingRoutes);
-app.use("api/payments", paymentRoutes);
+app.use("/api/bookings", bookingRoutes);
+app.use("/api/payments", paymentRoutes);
+app.use("/api/messages", messageRoutes);
 app.use("/api", searchRoutes);
 app.use("/api", autocompleteRoutes);
 
