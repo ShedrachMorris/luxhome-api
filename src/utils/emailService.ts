@@ -172,7 +172,7 @@ export const sendNewMessageNotification = async (
             Log in to your account to reply and continue the conversation.
           </p>
 
-          <a href="${process.env.FRONTEND_URL}/messages?conversation=${conversationId}" 
+          <a href="${process.env.FRONTEND_URL}/users/messages?conversation=${conversationId}" 
              style="display: inline-block; margin: 20px 0; padding: 14px 32px; background: #000; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 600;">
             View Message & Reply
           </a>
@@ -187,7 +187,9 @@ export const sendNewMessageNotification = async (
 
     if (error) {
       console.error("Resend Error:", error);
-      throw new Error(`Failed to send message notification email: ${error.message}`);
+      throw new Error(
+        `Failed to send message notification email: ${error.message}`,
+      );
     }
 
     console.log(`✅ Message notification email sent to ${receiverEmail}`);
